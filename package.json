@@ -1,0 +1,16 @@
+{
+  "name": "organik-note-count",
+  "version": "1.0.0",
+  "description": "Note count, a demo plugin for organik",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node esbuild.config.mjs",
+    "test": "npm run build && node --test"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
