@@ -5,10 +5,11 @@ import { test } from "node:test";
 
 const code = readFileSync(new URL("../main.js", import.meta.url), "utf8");
 
-async function start({ text, saved = null, refuse = false }) {
+async function start({ text, saved = null, refuse = false, commands = true }) {
   const notices = [];
   const shown = [];
   const handlers = {};
+  const added = {};
   let note = text === undefined ? null : { path: "a.org", title: "Garden", text };
   let tab;
   const read = async (value) => {
@@ -25,6 +26,7 @@ async function start({ text, saved = null, refuse = false }) {
       format: { number: async (n) => String(n) },
     };
     on = (event, handler) => read((handlers[event] = handler));
+    addCommand = commands ? async (command) => void (added[command.id] = command) : undefined;
     loadData = async () => saved;
     addSettingTab = async (t) => void (tab = t);
   }
@@ -37,6 +39,7 @@ async function start({ text, saved = null, refuse = false }) {
   return {
     notices,
     shown,
+    added,
     change: (key, value) => tab.onChange(key, value),
     event: (name, text) => {
       note = { path: "b.org", title: "Other", text };
@@ -92,4 +95,27 @@ SCHEDULED: <2027-01-05 Tue>
   const { shown, change } = await start({ text });
   await change("unit", "characters");
   assert.deepEqual(shown, ["10 words · 1 min read", "33 characters · 1 min read"]);
+});
+
+test("the command says the words, whatever the label counts", async () => {
+  const { added, notices, event } = await start({ saved: { unit: "characters" } });
+  const command = added["show-word-count"];
+  assert.equal(command.name, "Show word count");
+  await command.callback();
+  await event("note-open", "Plant the tomatoes");
+  await command.callback();
+  assert.deepEqual(notices, ["Open a note to count it.", "3 words · 1 min read"]);
+});
+
+test("the command says what is missing without the permission", async () => {
+  const { added, notices } = await start({ text: "One", refuse: true });
+  notices.length = 0;
+  await added["show-word-count"].callback();
+  assert.deepEqual(notices, ["Allow “Read the open note” to count it."]);
+});
+
+test("still shows the label in an organik without commands", async () => {
+  const { shown, notices } = await start({ text: "One", commands: false });
+  assert.deepEqual(shown, ["1 word · 1 min read"]);
+  assert.deepEqual(notices, []);
 });

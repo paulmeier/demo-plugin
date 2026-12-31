@@ -15,6 +15,9 @@ A small label above the bar at the bottom shows how long the open note is:
 It is there for every note you open, and follows what you type. Org markup isn't
 counted, as in organik's own word count.
 
+The command **Show word count** tells you the same in a message. Find it in the
+command palette, or type `/word` in a note.
+
 Under **Settings** on the plugin's page you can count characters instead, or
 leave out the reading time.
 
@@ -34,7 +37,8 @@ To try your own build, copy it over from a computer:
 3. In organik, open **Settings → Community plugins**. Turn community plugins on,
    then **Note count**.
 
-Version 1.1.0 needs an organik that has `on()` and `statusItem()`.
+It needs an organik that has `on()` and `statusItem()`. Without `addCommand()`, it
+works but has no command.
 
 ## Build it
 

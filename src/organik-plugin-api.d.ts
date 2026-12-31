@@ -23,6 +23,12 @@ declare module "@organik/plugin-api" {
     onChange?(key: string, value: unknown): void | Promise<void>;
   }
 
+  export interface Command {
+    id: string;
+    name: string;
+    callback(): void | Promise<void>;
+  }
+
   export abstract class Plugin {
     readonly app: {
       notes: { getActiveNote(): Promise<Note | null> };
@@ -35,6 +41,8 @@ declare module "@organik/plugin-api" {
     };
     /** `note-change` comes once typing pauses. */
     on(event: "note-open" | "note-change", handler: () => void | Promise<void>): Promise<void>;
+    /** In the command palette and the slash menu. Missing in older versions of organik. */
+    addCommand?(command: Command): Promise<void>;
     loadData(): Promise<unknown>;
     saveData(data: unknown): Promise<void>;
     addSettingTab(tab: SettingTab): Promise<void>;
