@@ -1,12 +1,12 @@
 {
   "id": "note-count",
   "name": "Note count",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.0.0",
   "apiVersion": 1,
   "author": "Paul Meier",
   "authorUrl": "https://github.com/paulmeier",
-  "description": "Shows how long the open note is, in words or characters. A small example for plugin authors.",
+  "description": "Shows the word count and reading time of the note you have open. A small example for plugin authors.",
   "permissions": ["note:read"],
   "ageRating": "4+"
 }

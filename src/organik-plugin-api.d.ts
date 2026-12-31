@@ -26,9 +26,15 @@ declare module "@organik/plugin-api" {
   export abstract class Plugin {
     readonly app: {
       notes: { getActiveNote(): Promise<Note | null> };
-      ui: { notice(text: string): Promise<void> };
+      ui: {
+        notice(text: string): Promise<void>;
+        /** Shows a small label with the open note, until the next one opens. */
+        statusItem(text: string): Promise<void>;
+      };
       format: { number(value: number): Promise<string> };
     };
+    /** `note-change` comes once typing pauses. */
+    on(event: "note-open" | "note-change", handler: () => void | Promise<void>): Promise<void>;
     loadData(): Promise<unknown>;
     saveData(data: unknown): Promise<void>;
     addSettingTab(tab: SettingTab): Promise<void>;

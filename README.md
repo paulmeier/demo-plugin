@@ -8,25 +8,33 @@ when you write your own plugin.
 
 ## What it does
 
-When the plugin starts, a message shows the length of the open note:
+A small label above the bar at the bottom shows how long the open note is:
 
-> Garden plan: 4,078 words
+> 4,078 words · 19 min read
 
-Under **Settings** on the plugin's page you can count characters instead, or add
-the reading time. The message shows again after each change.
+It is there for every note you open, and follows what you type. Org markup isn't
+counted, as in organik's own word count.
+
+Under **Settings** on the plugin's page you can count characters instead, or
+leave out the reading time.
 
 It asks for one permission, **Read the open note**. It changes no notes and
 doesn't use the internet.
 
 ## Try it
 
-You can't browse plugins in organik yet, so copy it over from a computer:
+In organik, open **Settings → Community plugins**, turn community plugins on, and
+choose **Get plugins**.
+
+To try your own build, copy it over from a computer:
 
 1. Build it (below).
 2. Make the folder `.organik/plugins/note-count/` in your notes folder, and copy
    `main.js` and `manifest.json` into it.
-3. In organik, open a note, then **Settings → Community plugins**. Turn
-   community plugins on, then **Note count**.
+3. In organik, open **Settings → Community plugins**. Turn community plugins on,
+   then **Note count**.
+
+Version 1.1.0 needs an organik that has `on()` and `statusItem()`.
 
 ## Build it
 
@@ -44,6 +52,7 @@ This checks the types, makes `main.js`, and runs the tests.
 | File | For |
 | --- | --- |
 | `src/main.ts` | The plugin |
+| `src/count.ts` | The rules for counting |
 | `src/organik-plugin-api.d.ts` | Types for the parts of the API it uses |
 | `manifest.json` | Its id, version, permissions and age rating |
 | `versions.json` | The oldest organik version each plugin version works with |
@@ -54,7 +63,7 @@ This checks the types, makes `main.js`, and runs the tests.
 1. Set the new `version` in `manifest.json` and `package.json`, and add it to
    `versions.json`.
 2. Commit, then push a tag that is exactly the version, with no `v`:
-   `git tag 1.0.1 && git push origin 1.0.1`
+   `git tag 1.1.1 && git push origin 1.1.1`
 
 The workflow attaches `main.js` and `manifest.json` to a GitHub release, which
 is where organik gets plugins from.

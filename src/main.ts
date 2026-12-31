@@ -1,11 +1,13 @@
 import { Plugin } from "@organik/plugin-api";
 
+import { count } from "./count";
+
 interface Settings {
   unit: "words" | "characters";
   readingTime: boolean;
 }
 
-const DEFAULTS: Settings = { unit: "words", readingTime: false };
+const DEFAULTS: Settings = { unit: "words", readingTime: true };
 const WORDS_A_MINUTE = 220;
 
 export default class NoteCount extends Plugin {
@@ -40,6 +42,15 @@ export default class NoteCount extends Plugin {
       },
     });
 
+    try {
+      await this.on("note-open", () => this.show());
+      await this.on("note-change", () => this.show());
+    } catch {
+      // The user can say no to any permission.
+      await this.app.ui.notice("Allow “Read the open note” to count it.");
+      return;
+    }
+    // A note that was open already.
     await this.show();
   }
 
@@ -49,22 +60,19 @@ export default class NoteCount extends Plugin {
     try {
       note = await notes.getActiveNote();
     } catch {
-      // The user can say no to any permission.
-      await ui.notice("Allow “Read the open note” to count it.");
       return;
     }
-    if (!note) {
-      await ui.notice("Open a note to count it.");
-      return;
-    }
+    if (!note) return;
 
-    const words = note.text.split(/\s+/).filter(Boolean).length;
-    const count = this.settings.unit === "words" ? words : [...note.text].length;
-    let message = `${note.title}: ${await format.number(count)} ${this.settings.unit}`;
-    if (this.settings.readingTime) {
-      const minutes = Math.max(1, Math.round(words / WORDS_A_MINUTE));
-      message += `, about ${await format.number(minutes)} min to read`;
+    const counted = count(note.text);
+    const amount = counted[this.settings.unit];
+    // "1 word", "2 words"
+    const unit = amount === 1 ? this.settings.unit.slice(0, -1) : this.settings.unit;
+    let text = `${await format.number(amount)} ${unit}`;
+    if (this.settings.readingTime && counted.words > 0) {
+      const minutes = Math.max(1, Math.round(counted.words / WORDS_A_MINUTE));
+      text += ` · ${await format.number(minutes)} min read`;
     }
-    await ui.notice(message);
+    await ui.statusItem(text);
   }
 }
